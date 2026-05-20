@@ -140,6 +140,15 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "OK", message: "Server is running" });
 });
 
+// Global Error Handler
+app.use((err, req, res, next) => {
+    console.error("❌ Global Error:", err);
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || "Internal Server Error"
+    });
+});
+
 // Start server
 app.listen(port, () => {
     connectDb();

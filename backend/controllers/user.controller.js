@@ -271,24 +271,42 @@ export const getCurrentUser = async (req, res) => {
 
 export const updateAssistant = async (req, res) => {
     try {
-        const { assistantName } = req.body;
+        console.log("📥 updateAssistant request body:", JSON.stringify(req.body, null, 2));
+        console.log("📂 updateAssistant request file:", req.file ? {
+            fieldname: req.file.fieldname,
+            originalname: req.file.originalname,
+            mimetype: req.file.mimetype,
+            size: req.file.size
+        } : "No file");
+        
+        const { assistantName, assistantImageUrl } = req.body;
         const userId = req.userId;
 
+        console.log("👤 User ID from token:", userId);
+
         if (!userId) {
+            console.log("❌ Error: User ID not found");
             return res.status(400).json({ message: "User ID not found" });
         }
 
         if (!assistantName || assistantName.trim() === "") {
+            console.log("❌ Error: Assistant name is required");
             return res.status(400).json({ message: "Assistant name is required" });
         }
 
         let assistantImage = "";
 
         if (req.file) {
-            const baseUrl = process.env.BASE_URL || 'http://localhost:8000';
-            assistantImage = `${baseUrl}/uploads/${req.file.filename}`;
-            console.log("✅ Local image saved:", assistantImage);
+            // ✅ Use buffer (works on Render and local)
+            const base64Image = req.file.buffer.toString('base64');
+            assistantImage = `data:${req.file.mimetype};base64,${base64Image}`;
+            console.log("✅ Image converted to base64 (size:", assistantImage.length, ")");
+        } else if (assistantImageUrl) {
+            // ✅ Support gallery images passed as URL
+            assistantImage = assistantImageUrl;
+            console.log("✅ Using gallery image URL:", assistantImage);
         } else {
+            console.log("❌ Error: No image provided (file or URL)");
             return res.status(400).json({ message: "Image is required" });
         }
 
@@ -298,6 +316,7 @@ export const updateAssistant = async (req, res) => {
             createdAt: new Date()
         };
 
+        console.log("💾 Attempting to update user in database...");
         const user = await User.findByIdAndUpdate(
             userId,
             {
@@ -307,9 +326,11 @@ export const updateAssistant = async (req, res) => {
         ).select("-password");
 
         if (!user) {
+            console.log("❌ Error: User not found in database for ID:", userId);
             return res.status(404).json({ message: "User not found" });
         }
 
+        console.log("✅ Assistant created successfully for user:", user.email);
         return res.status(200).json({
             message: "Assistant created successfully",
             user: user,
@@ -317,11 +338,10 @@ export const updateAssistant = async (req, res) => {
         });
   
     } catch (error) {
-        console.log("Update assistant error:", error);
+        console.error("❌ Update assistant error:", error);
         return res.status(500).json({ message: "Error updating assistant: " + error.message });
     }
 };
-
 export const getAssistants = async (req, res) => {
     try {
         const userId = req.userId;
