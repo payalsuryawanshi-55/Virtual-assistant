@@ -10,21 +10,9 @@ function Card({ image }) {
     setSelectedImage
   } = useContext(userDataContext);
 
-  const handleClick = async () => {
+  const handleClick = () => {
     console.log("Card clicked, image:", image);
     setSelectedImage(image);
-    setFrontendImage(image);
-    
-    // Convert image to file for upload
-    try {
-      const response = await fetch(image);
-      const blob = await response.blob();
-      const file = new File([blob], "assistant.jpg", { type: "image/jpeg" });
-      setBackendImage(file);
-      console.log("Image converted to file:", file);
-    } catch (err) {
-      console.log("Error converting image:", err);
-    }
   };
 
   return (

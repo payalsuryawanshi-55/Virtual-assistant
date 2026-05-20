@@ -222,7 +222,7 @@ const Customize = () => {
   };
 
   const handleNext = () => {
-    if (!selectedImage && !frontendImage) {
+    if (!selectedImage) {
       setError("Please select or upload an image first!");
       return;
     }
@@ -310,7 +310,7 @@ const Customize = () => {
         )}
 
         <div className="flex justify-center mt-8 w-full flex-shrink-0">
-          {(selectedImage || frontendImage) && (
+          {selectedImage && (
             <button 
               className="px-10 py-2.5 lg:px-14 lg:py-3 
                 bg-gradient-to-r from-blue-500 to-purple-600
